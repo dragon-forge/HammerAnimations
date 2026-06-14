@@ -17,9 +17,6 @@ java.sourceCompatibility = java.targetCompatibility = JavaVersion.VERSION_21
 
 repositories {
     mavenCentral()
-    maven {
-        url = "https://maven.zeith.org"
-    }
 }
 
 dependencies {
@@ -27,8 +24,9 @@ dependencies {
 
     implementation "dev.zeith.lzvm:LzVM:$lzvmVersion"
     implementation "dev.zeith.lzvm:MoLang:$lzvmVersion"
-    implementation "org.zeith.libs:TupleLib:$tupleVersion"
+    implementation "dev.zeith.libs:ArityLib:$arityLibVersion"
     implementation "org.json:json:$jsonVersion"
+    implementation("org.jetbrains:annotations:$jbAnnotation")
 
     filteredImplementation("org.joml:joml:$jomlVersion") {
         exclude '^org/joml/MemUtil.*$'

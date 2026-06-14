@@ -1,7 +1,7 @@
 package org.zeith.hammeranims.api.animation.interp;
 
+import dev.zeith.arity.functions.Function3;
 import org.zeith.hammeranims.api.geometry.model.GeometryTransforms;
-import org.zeith.libs.tuples.functions.Function3;
 import org.zeith.hammeranims.standalone.mc.math.Vec3d;
 
 public enum BlendMode

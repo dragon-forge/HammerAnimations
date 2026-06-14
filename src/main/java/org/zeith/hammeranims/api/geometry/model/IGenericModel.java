@@ -4,6 +4,7 @@ import org.jetbrains.annotations.Nullable;
 import org.zeith.hammeranims.api.animsys.AnimationSystem;
 import org.zeith.hammeranims.api.animsys.layer.AnimationLayer;
 import org.zeith.hammeranims.api.animsys.layer.ILayerMask;
+import org.zeith.hammeranims.api.geometry.IGeometryContainer;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -27,6 +28,8 @@ public interface IGenericModel
 		}
 		return expanded::contains;
 	}
+	
+	IGeometryContainer getContainer();
 	
 	IBone getRoot();
 	

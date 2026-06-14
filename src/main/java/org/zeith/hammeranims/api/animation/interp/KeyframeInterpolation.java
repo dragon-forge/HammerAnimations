@@ -1,15 +1,15 @@
 package org.zeith.hammeranims.api.animation.interp;
 
+import dev.zeith.arity.Tuples;
+import dev.zeith.arity.tuples.Tuple2;
 import dev.zeith.lzvm.LzVariableStore;
 import dev.zeith.lzvm.jvm.LzExpression;
 import dev.zeith.lzvm.molang.compiler.libs.MoMathLibrary;
 import dev.zeith.lzvm.op.LzVarOp;
-import it.unimi.dsi.fastutil.doubles.*;
 import org.jetbrains.annotations.Nullable;
 import org.json.*;
 import org.zeith.hammeranims.api.animation.data.IAnimationData;
 import org.zeith.hammeranims.api.animation.interp.keyframes.*;
-import org.zeith.libs.tuples.*;
 
 import java.util.*;
 import java.util.stream.DoubleStream;

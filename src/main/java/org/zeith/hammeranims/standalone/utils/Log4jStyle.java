@@ -1,6 +1,7 @@
 package org.zeith.hammeranims.standalone.utils;
 
-import org.zeith.libs.tuples.*;
+import dev.zeith.arity.Tuples;
+import dev.zeith.arity.tuples.Tuple2;
 
 import java.util.*;
 import java.util.function.Consumer;

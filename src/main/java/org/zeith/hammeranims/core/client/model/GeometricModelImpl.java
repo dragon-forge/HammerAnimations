@@ -47,6 +47,12 @@ public class GeometricModelImpl
 	}
 	
 	@Override
+	public IGeometryContainer getContainer()
+	{
+		return container;
+	}
+	
+	@Override
 	public IRenderableBone getRoot()
 	{
 		return root;

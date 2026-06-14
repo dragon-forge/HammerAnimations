@@ -1,11 +1,11 @@
 package org.zeith.hammeranims.api.animation.data;
 
+import dev.zeith.arity.functions.Function3;
 import dev.zeith.lzvm.LzVariableStore;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3d;
 import org.zeith.hammeranims.api.animation.interp.*;
 import org.zeith.hammeranims.api.geometry.model.GeometryTransforms;
-import org.zeith.libs.tuples.functions.Function3;
 import org.zeith.hammeranims.standalone.mc.math.Vec3d;
 
 public class BoneAnimationInstance
