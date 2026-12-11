@@ -1,13 +1,13 @@
 package org.zeith.hammeranims.core.impl.api.geometry.decoder;
 
+import lombok.EqualsAndHashCode;
 import org.joml.*;
 import org.json.*;
 import org.zeith.hammeranims.core.client.model.CubeUVs;
 import org.zeith.hammeranims.core.jomljson.Vector2iGsonAdapter;
 import org.zeith.hammeranims.core.utils.EnumFacing;
 
-import java.util.Collections;
-import java.util.EnumMap;
+import java.util.*;
 
 public interface UVDefinition
 {
@@ -82,15 +82,18 @@ public interface UVDefinition
 		}
 	}
 	
+	@EqualsAndHashCode
 	class FaceUVDefinition
 	{
 		private final Vector2i uv;
 		private final Vector2i size;
+		private final int rotation;
 		
-		public FaceUVDefinition(Vector2i uv, Vector2i size)
+		public FaceUVDefinition(Vector2i uv, Vector2i size, int rotation)
 		{
 			this.uv = uv;
 			this.size = size;
+			this.rotation = rotation;
 		}
 		
 		public Vector2i uv()
@@ -103,24 +106,9 @@ public interface UVDefinition
 			return size;
 		}
 		
-		@Override
-		public boolean equals(Object o)
+		public int rotation()
 		{
-			if(this == o) return true;
-			if(!(o instanceof FaceUVDefinition)) return false;
-			
-			FaceUVDefinition that = (FaceUVDefinition) o;
-			
-			if(!uv.equals(that.uv)) return false;
-			return size.equals(that.size);
-		}
-		
-		@Override
-		public int hashCode()
-		{
-			int result = uv.hashCode();
-			result = 31 * result + size.hashCode();
-			return result;
+			return rotation;
 		}
 		
 		public static FaceUVDefinition parse(JSONObject json)
@@ -128,7 +116,18 @@ public interface UVDefinition
 			Vector2i uv = Vector2iGsonAdapter.parse(json.getJSONArray("uv"));
 			Vector2i size = Vector2iGsonAdapter.parse(json.getJSONArray("uv_size"));
 			
-			return new FaceUVDefinition(uv, size);
+			int rotation = 0;
+			Object rot = json.opt("uv_rotation");
+			if(rot != null)
+			{
+				if(!(rot instanceof Integer))
+					throw new JSONException("uv_rotation must be a number.");
+				rotation = (Integer) rot;
+				if(rotation < 0 || rotation >= 360 || rotation % 90 != 0)
+					throw new JSONException("uv_rotation must be one of: 0, 90, 180 or 270.");
+			}
+			
+			return new FaceUVDefinition(uv, size, rotation);
 		}
 	}
 }

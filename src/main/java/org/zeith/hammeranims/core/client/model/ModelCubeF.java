@@ -88,24 +88,39 @@ public class ModelCubeF
 		CubeUVs.SizedUV uv = uvResolver.get(direction);
 		if(uv == null) return null;
 		
-		float u1 = uv.u1() / (float) textureWidth;
-		float u2 = uv.u2() / (float) textureWidth;
-		float v1 = uv.v1() / (float) textureHeight;
-		float v2 = uv.v2() / (float) textureHeight;
+		float[] corners = new float[8];
+		uv.getCorners(corners);
 		
 		if(mirror)
 		{
-			float temp = u1;
-			u1 = u2;
-			u2 = temp;
+			for(int i = 0; i < 2; i++)
+			{
+				float tmp = corners[i];
+				corners[i] = corners[6 + i];
+				corners[6 + i] = tmp;
+				
+				tmp = corners[2 + i];
+				corners[2 + i] = corners[4 + i];
+				corners[4 + i] = tmp;
+			}
 		}
 		
-		return new TexturedQuadF(new FaceUV(u1, u2, v1, v2, direction), mirror, direction, new VertexF[] {
-				makeVertex(pos1, u1, v1),
-				makeVertex(pos2, u1, v2),
-				makeVertex(pos3, u2, v2),
-				makeVertex(pos4, u2, v1),
-		}
+		return new TexturedQuadF(
+				new FaceUV(
+						corners[0] / textureWidth,
+						corners[4] / textureWidth,
+						corners[1] / textureHeight,
+						corners[5] / textureHeight,
+						direction
+				),
+				mirror,
+				direction,
+				new VertexF[] {
+						makeVertex(pos1, corners[0] / textureWidth, corners[1] / textureHeight),
+						makeVertex(pos2, corners[2] / textureWidth, corners[3] / textureHeight),
+						makeVertex(pos3, corners[4] / textureWidth, corners[5] / textureHeight),
+						makeVertex(pos4, corners[6] / textureWidth, corners[7] / textureHeight)
+				}
 		);
 	}
 	
