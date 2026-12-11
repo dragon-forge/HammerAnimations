@@ -1,6 +1,7 @@
 package org.zeith.hammeranims.core.impl.api.geometry.decoder;
 
 import com.google.gson.*;
+import lombok.EqualsAndHashCode;
 import org.zeith.hammeranims.core.client.model.CubeUVs;
 import org.zeith.hammeranims.core.utils.EnumFacing;
 import org.zeith.hammeranims.joml.*;
@@ -105,15 +106,18 @@ public interface UVDefinition
 		}
 	}
 	
+	@EqualsAndHashCode
 	class FaceUVDefinition
 	{
 		private final Vector2i uv;
 		private final Vector2i size;
+		private final int rotation;
 		
-		public FaceUVDefinition(Vector2i uv, Vector2i size)
+		public FaceUVDefinition(Vector2i uv, Vector2i size, int rotation)
 		{
 			this.uv = uv;
 			this.size = size;
+			this.rotation = rotation;
 		}
 		
 		public Vector2i uv()
@@ -126,24 +130,9 @@ public interface UVDefinition
 			return size;
 		}
 		
-		@Override
-		public boolean equals(Object o)
+		public int rotation()
 		{
-			if(this == o) return true;
-			if(!(o instanceof FaceUVDefinition)) return false;
-			
-			FaceUVDefinition that = (FaceUVDefinition) o;
-			
-			if(!uv.equals(that.uv)) return false;
-			return size.equals(that.size);
-		}
-		
-		@Override
-		public int hashCode()
-		{
-			int result = uv.hashCode();
-			result = 31 * result + size.hashCode();
-			return result;
+			return rotation;
 		}
 		
 		public static class Deserializer
@@ -158,7 +147,18 @@ public interface UVDefinition
 				Vector2i uv = context.deserialize(json.get("uv"), Vector2i.class);
 				Vector2i size = context.deserialize(json.get("uv_size"), Vector2i.class);
 				
-				return new FaceUVDefinition(uv, size);
+				int rotation = 0;
+				JsonElement rot = json.get("uv_rotation");
+				if(rot != null && !rot.isJsonNull())
+				{
+					if(!rot.isJsonPrimitive() || !rot.getAsJsonPrimitive().isNumber())
+						throw new JsonParseException("uv_rotation must be a number.");
+					rotation = rot.getAsInt();
+					if(rotation < 0 || rotation >= 360 || rotation % 90 != 0)
+						throw new JsonParseException("uv_rotation must be one of: 0, 90, 180 or 270.");
+				}
+				
+				return new FaceUVDefinition(uv, size, rotation);
 			}
 		}
 	}
