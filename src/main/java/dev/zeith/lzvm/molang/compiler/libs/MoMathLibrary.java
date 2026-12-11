@@ -249,7 +249,24 @@ public enum MoMathLibrary
 	
 	public static double randomInt(double low, double high)
 	{
-		return Math.round((long) low + Math.random() * (long) (high - low));
+		if(low > high)
+		{
+			double tmp = low;
+			low = high;
+			high = tmp;
+		}
+		
+		if(low == high)
+			return low;
+		
+		if(low == Math.rint(low) && high == Math.rint(high) && low >= Long.MIN_VALUE && high <= Long.MAX_VALUE)
+		{
+			long l = (long) low;
+			long h = (long) high;
+			return l + Math.floor(Math.random() * ((double) h - l + 1));
+		}
+		
+		return low + Math.random() * (high - low);
 	}
 	
 	public static double inverseLerp(double start, double end, double value)
