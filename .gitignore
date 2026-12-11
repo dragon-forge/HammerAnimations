@@ -21,7 +21,7 @@ build
 # other
 eclipse
 run
-libs
-libs_src
+./libs
+./libs_src
 *.rar
 *.jks
