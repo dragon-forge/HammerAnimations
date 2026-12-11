@@ -134,11 +134,10 @@ public class ModelCubeF
 	public void render(PoseStack.Pose pose, IVertexRenderer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, @Nullable VertexType forceVType)
 	{
 		Matrix4f po = pose.pose();
-		Matrix3f no = pose.normal();
 		
 		for(TexturedQuadF quad : quads)
 		{
-			Vector3f normal = no.transform(quad.normal, new Vector3f());
+			Vector3f normal = pose.transformNormal(quad.normal, new Vector3f());
 			
 			for(VertexF vertex : quad.vertices)
 			{
