@@ -9,9 +9,6 @@ buildscript {
             url = 'https://repo.spongepowered.org/maven'
         }
     }
-    dependencies {
-        classpath "gradle.plugin.com.matthewprenger:CurseGradle:1.4.+"
-    }
 }
 
 plugins {
@@ -19,11 +16,12 @@ plugins {
     id 'net.neoforged.gradle' version '[6.0.13, 6.2)'
     id 'org.parchmentmc.librarian.forgegradle' version '1.+'
     id 'org.spongepowered.mixin' version '0.7.+'
+
+    id "net.darkhax.curseforgegradle" version "1.1.24"
 }
 
 apply plugin: 'idea'
 apply plugin: 'maven-publish'
-apply plugin: "com.matthewprenger.cursegradle"
 apply plugin: 'org.spongepowered.mixin'
 
 ext.configFile = file("build.txt")
@@ -356,94 +354,72 @@ modrinth {
     }
 }
 
-curseforge {
-    apiKey = System.env.CURSEFORGE_TOKEN != null ? System.env.CURSEFORGE_TOKEN : "NONE"
-    project {
-        id = config.cf_project
-        changelogType = 'html'
-        changelog = ""
-        releaseType = config.release_type
-        addGameVersion config.mc_version
-        addGameVersion "Forge"
-        addGameVersion "NeoForge"
-        mainArtifact(jar) {
-            displayName = "[${config.mc_version}] ${config.mod_name} - ${config.mod_version}"
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    apiToken = System.env.CURSEFORGE_TOKEN != null ? System.env.CURSEFORGE_TOKEN : "NONE"
+
+    // Defines the output of the jar task as the file to upload. This returns
+    // an UploadArtifact that can be used to configure things like versions and
+    // the changelog.
+    def mainFile = upload(config.cf_project, jar)
+    mainFile.addGameVersion(config.mc_version)
+    mainFile.addGameVersion('NeoForge', 'Forge')
+    mainFile.releaseType = config.release_type
+    mainFile.changelog = ""
+    mainFile.changelogType = "markdown"
+    mainFile.displayName = "[${config.mc_version}] ${config.mod_name} - ${config.mod_version}"
+    mainFile.addEnvironment("Client", "Server")
+
+    def mods = config.required_mods.split(";")
+    if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
+        for (final def one in mods) {
+            if (one.isBlank()) continue
+            if (one.startsWith("@")) {
+                def pars = one.substring(1).split(":", 2)
+                if (pars[0].equalsIgnoreCase("c")) {
+                    mainFile.addRequirement pars[1].trim()
+                }
+            } else
+                mainFile.addRequirement one.trim()
         }
 
-        def reqDeps = new ArrayList()
-        def optDeps = new ArrayList()
-        def incompat = new ArrayList()
-        def embLibs = new ArrayList()
-
-        def mods = config.required_mods.split(";")
-        if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-            for (final def one in mods) {
-                if (one.isBlank()) continue
-                if (one.startsWith("@")) {
-                    def pars = one.substring(1).split(":", 2)
-                    if (pars[0].equalsIgnoreCase("c")) {
-                        reqDeps.add pars[1].trim()
-                    }
-                } else
-                    reqDeps.add one.trim()
-            }
-
-        mods = config.optional_mods.split(";")
-        if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-            for (final def one in mods) {
-                if (one.isBlank()) continue
-                if (one.startsWith("@")) {
-                    def pars = one.substring(1).split(":", 2)
-                    if (pars[0].equalsIgnoreCase("c")) {
-                        optDeps.add pars[1].trim()
-                    }
-                } else
-                    optDeps.add one.trim()
-            }
-
-        mods = config.incompatible_mods.split(";")
-        if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-            for (final def one in mods) {
-                if (one.isBlank()) continue
-                if (one.startsWith("@")) {
-                    def pars = one.substring(1).split(":", 2)
-                    if (pars[0].equalsIgnoreCase("c")) {
-                        incompat.add pars[1].trim()
-                    }
-                } else
-                    incompat.add one.trim()
-            }
-
-        mods = config.embedded_mods.split(";")
-        if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-            for (final def one in mods) {
-                if (one.isBlank()) continue
-                if (one.startsWith("@")) {
-                    def pars = one.substring(1).split(":", 2)
-                    if (pars[0].equalsIgnoreCase("c")) {
-                        embLibs.add pars[1].trim()
-                    }
-                } else
-                    embLibs.add one.trim()
-            }
-
-        if (reqDeps.size() > 0 || optDeps.size() > 0 || incompat.size() > 0 || embLibs.size() > 0) {
-            relations {
-                reqDeps.each { dep ->
-                    requiredDependency dep
+    mods = config.optional_mods.split(";")
+    if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
+        for (final def one in mods) {
+            if (one.isBlank()) continue
+            if (one.startsWith("@")) {
+                def pars = one.substring(1).split(":", 2)
+                if (pars[0].equalsIgnoreCase("c")) {
+                    mainFile.addOptional pars[1].trim()
                 }
-                optDeps.each { dep ->
-                    optionalDependency dep
-                }
-                incompat.each { dep ->
-                    incompatible dep
-                }
-                embLibs.each { dep ->
-                    embeddedLibrary dep
-                }
-            }
+            } else
+                mainFile.addOptional one.trim()
         }
-    }
+
+    mods = config.incompatible_mods.split(";")
+    if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
+        for (final def one in mods) {
+            if (one.isBlank()) continue
+            if (one.startsWith("@")) {
+                def pars = one.substring(1).split(":", 2)
+                if (pars[0].equalsIgnoreCase("c")) {
+                    mainFile.addIncompatibility pars[1].trim()
+                }
+            } else
+                mainFile.addIncompatibility one.trim()
+        }
+
+    mods = config.embedded_mods.split(";")
+    if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
+        for (final def one in mods) {
+            if (one.isBlank()) continue
+            if (one.startsWith("@")) {
+                def pars = one.substring(1).split(":", 2)
+                if (pars[0].equalsIgnoreCase("c")) {
+                    mainFile.addEmbedded pars[1].trim()
+                }
+            } else
+                mainFile.addEmbedded one.trim()
+        }
 }
 
 import net.minecraftforge.gradle.common.tasks.SignJar
@@ -473,7 +449,7 @@ build.dependsOn signJar
 
 tasks.register('buildAndUploadMod') {
     group = "upload"
-    dependsOn "curseforge${config.cf_project}", 'modrinth'
+    dependsOn "curseforge", 'modrinth'
 
     doLast {
         println "Upload complete."
@@ -482,7 +458,7 @@ tasks.register('buildAndUploadMod') {
 
 afterEvaluate {
     if (!config.maven_url.isEmpty()) {
-        tasks["curseforge${config.cf_project}"].dependsOn.add(publish)
+        tasks["curseforge"].dependsOn.add(publish)
         tasks["modrinth"].dependsOn.add(publish)
     }
 }
