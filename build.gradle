@@ -18,7 +18,6 @@ buildscript {
 plugins {
     id "com.modrinth.minotaur" version "2.8.7"
 //    id 'net.ltgt.apt' version '0.10'
-    id 'com.matthewprenger.cursegradle' version '1.4.0'
 }
 
 apply plugin: 'net.minecraftforge.gradle'
@@ -349,81 +348,6 @@ modrinth {
     }
 }
 
-curseforge {
-    apiKey = System.env.CURSEFORGE_API_KEY != null ? System.env.CURSEFORGE_API_KEY : '0'
-    project {
-        id = "${config.cf_project}"
-        changelogType = 'html'
-        changelog = ""
-        releaseType = "${config.release_type}"
-        addGameVersion "${minecraft_version}"
-        addGameVersion "Forge"
-        addGameVersion "Java 8"
-        mainArtifact(jar) {
-            displayName = "[${minecraft_version}] ${config.mod_name} - ${config.mod_version}"
-        }
-        addArtifact(deobfJar) {
-            displayName = "[${minecraft_version}] ${config.mod_name} - ${config.mod_version} (Deobfuscated, for developers)"
-        }
-        addArtifact(srcJar) {
-            displayName = "[${minecraft_version}] ${config.mod_name} - ${config.mod_version} (Source Code)"
-        }
-        relations {
-            def mods = (config.required_mods as String).split(";")
-            if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-                for (final def one in mods) {
-                    if (one.isBlank()) continue
-                    if (one.startsWith("@")) {
-                        def pars = one.substring(1).split(":", 2)
-                        if (pars[0].equalsIgnoreCase("c")) {
-                            requiredDependency pars[1].trim()
-                        }
-                    } else
-                        requiredDependency one.trim()
-                }
-
-            mods = (config.optional_mods as String).split(";")
-            if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-                for (final def one in mods) {
-                    if (one.isBlank()) continue
-                    if (one.startsWith("@")) {
-                        def pars = one.substring(1).split(":", 2)
-                        if (pars[0].equalsIgnoreCase("c")) {
-                            optionalDependency pars[1].trim()
-                        }
-                    } else
-                        optionalDependency one.trim()
-                }
-
-            mods = (config.incompatible_mods as String).split(";")
-            if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-                for (final def one in mods) {
-                    if (one.isBlank()) continue
-                    if (one.startsWith("@")) {
-                        def pars = one.substring(1).split(":", 2)
-                        if (pars[0].equalsIgnoreCase("c")) {
-                            incompatible pars[1].trim()
-                        }
-                    } else
-                        incompatible one.trim()
-                }
-
-            mods = (config.embedded_mods as String).split(";")
-            if (mods.length > 0 && (mods.length > 1 || !mods[0].isEmpty()))
-                for (final def one in mods) {
-                    if (one.isBlank()) continue
-                    if (one.startsWith("@")) {
-                        def pars = one.substring(1).split(":", 2)
-                        if (pars[0].equalsIgnoreCase("c")) {
-                            embeddedLibrary pars[1].trim()
-                        }
-                    } else
-                        embeddedLibrary one.trim()
-                }
-        }
-    }
-}
-
 tasks.register('copyDepsToRuntime') {
     doLast {
         def directories = []
@@ -448,7 +372,7 @@ tasks.register('copyDepsToRuntime') {
 
 tasks.register('buildAndUploadMod') {
     group = "upload"
-    dependsOn "curseforge${config.cf_project}", 'modrinth', 'publish'
+    dependsOn 'publish', 'modrinth'
 
     doLast {
         println "Upload complete."
@@ -460,11 +384,7 @@ tasks.deobfJar.finalizedBy(signDeobfJar)
 
 afterEvaluate {
     tasks['downloadAssets'].dependsOn.add('copyDepsToRuntime')
-
     tasks['downloadAssets'].dependsOn.add('fixupForgeJars')
-
-    tasks["curseforge${config.cf_project}"].dependsOn.add(publish)
-    tasks["modrinth"].dependsOn.add(publish)
 }
 
 publishing {
