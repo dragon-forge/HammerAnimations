@@ -1,8 +1,10 @@
 package dev.zeith.lzvm.molang.expression;
 
+import dev.zeith.lzvm.jvm.LzMath;
 import dev.zeith.lzvm.molang.compiler.MoLangCompiler;
 import dev.zeith.lzvm.op.LzOpcodes;
 import dev.zeith.lzvm.program.*;
+import dev.zeith.lzvm.vm.LzVM;
 
 public final class TernaryExpression
 		extends MLExpression
@@ -22,6 +24,23 @@ public final class TernaryExpression
 	@Override
 	protected Object evalStatic()
 	{
+		Object c = condition.evalStatic();
+		if(c != null)
+		{
+			if(LzMath.isNotZero(LzVM.coerce(c)))
+			{
+				if(onTrue != null)
+				{
+					return onTrue.evalStatic();
+				}
+			} else
+			{
+				if(onElse != null)
+				{
+					return onElse.evalStatic();
+				}
+			}
+		}
 		return null;
 	}
 	
@@ -73,6 +92,12 @@ public final class TernaryExpression
 	@Override
 	public ArgType getExpectedLzType()
 	{
+		if(onTrue != null && onElse != null)
+		{
+			ArgType t = onTrue.getExpectedLzType();
+			ArgType f = onElse.getExpectedLzType();
+			if(t == f) return t;
+		}
 		return null;
 	}
 }
