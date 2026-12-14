@@ -18,13 +18,13 @@ public interface IVertexRenderer
 	static IVertexRenderer wrap(VertexConsumer bb)
 	{
 		return (x, y, z, red, green, blue, alpha, u, v, packedOverlay, packedLight, nx, ny, nz, vType) ->
-				bb.addVertex(x, y, z, ColorHelper.packARGB(red, green, blue, alpha), u, v, packedOverlay, packedLight, nx, ny, nz);
+				bb.addVertex(x, y, z, ColorHelper.packARGB(alpha, red, green, blue), u, v, packedOverlay, packedLight, nx, ny, nz);
 	}
 	
 	static IVertexRenderer wrap(ISplitVertexConsumer bb)
 	{
 		return (x, y, z, r, g, b, a, u, v, over, light, nx, ny, nz, vType) ->
-				bb.byVertexType(vType).addVertex(x, y, z, ColorHelper.packARGB(r, g, b, a), u, v, over, light, nx, ny, nz);
+				bb.byVertexType(vType).addVertex(x, y, z, ColorHelper.packARGB(a, r, g, b), u, v, over, light, nx, ny, nz);
 	}
 	
 	default IVertexRenderer apply(IVertexOperator op)
