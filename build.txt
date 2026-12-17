@@ -1,5 +1,5 @@
 # Mod Info
-mod_version=20.1.59
+mod_version=20.1.60
 build_candidate=false
 
 # Mod dependencies (jei is not a requirement, but HammerLib is)
