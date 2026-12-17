@@ -44,8 +44,20 @@ public class MolangExpressionParser
 		
 		LzProgramBody program = MOLANG_COMPILER.compile(parsed);
 		return CACHE.computeIfAbsent(program.disassemble(false),
-				k -> new FactoryReference(LzJVM.compile(JVM_COMPILER, program, 0, CLASS_LOADER))
+				k -> new FactoryReference(compileSafe(program, 0))
 		).get();
+	}
+	
+	public static LzFactory compileSafe(LzProgramBody programBody, int argCount)
+	{
+		try
+		{
+			return LzJVM.compile(JVM_COMPILER, programBody, argCount, CLASS_LOADER);
+		} catch(VerifyError e)
+		{
+			log.error("Failed to compile {}; Emitting zero constant!", programBody.disassemble(false));
+			return new ConstantExpression(0);
+		}
 	}
 	
 	public static int getDedupedExpressions()
