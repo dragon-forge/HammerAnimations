@@ -107,14 +107,15 @@ public class LzProgramBody
 			int ins = insn[i];
 			i += LzOpcodes.EXTRA_SHIFTS[ins];
 			int shift = LzOpcodes.STACK_SHIFT[ins];
+			
+			// Tracked separately so LOAD/STORE can still fall through to the stack shift below.
+			if(ins == LzOpcodes.LOAD || ins == LzOpcodes.STORE)
+				maxLocal = Math.max(maxLocal, insn[i]);
+			
 			switch(ins)
 			{
 				case LzOpcodes.LABEL:
 					++labelCount;
-					break;
-				case LzOpcodes.LOAD:
-				case LzOpcodes.STORE:
-					maxLocal = Math.max(maxLocal, insn[i]);
 					break;
 				case LzOpcodes.CALL:
 				case LzOpcodes.JCALL:
